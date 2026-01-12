@@ -5,12 +5,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: ${IMAGE_NAME:-sqlmap.izdrail.com}:${IMAGE_TAG:-latest}
+    container_name: ${CONTAINER_NAME:-sqlmap-api}
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     environment:
-      - PYTHONUNBUFFERED=1
+      - PYTHONUNBUFFERED=${PYTHONUNBUFFERED:-1}
+      - PYTHONPATH=/sqlmap:$PYTHONPATH
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
     volumes:
       - ./output:/app/output
+      - ./logs:/app/logs
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
@@ -18,3 +24,9 @@ services:
       timeout: 10s
       retries: 3
       start_period: 5s
+    networks:
+      - sqlmap-network
+
+networks:
+  sqlmap-network:
+    driver: bridge
